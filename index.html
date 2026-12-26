@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Redes del Mundo</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 90px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .count {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .add-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.9);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 820px) {
+      .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .card {
+      position: relative;
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .card:active {
+      transform: scale(0.96);
+      border-color: var(--accent);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .fav-btn.is-fav {
+      color: var(--gold);
+    }
+
+    .del-btn {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: #f87171;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .region {
+      margin-top: 3px;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    /* Modal agregar red personalizada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-cancel { background: var(--surface-2); color: var(--muted); }
+    .btn-save { background: var(--accent); color: #082f49; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌐</div>
+      <div>
+        <h1>Redes del Mundo</h1>
+        <div class="count" id="net-count">Cargando…</div>
+      </div>
+    </div>
+    <button type="button" class="add-btn" id="btn-open-modal">+ Agregar</button>
+  </header>
+
+  <div class="search-box">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="search" id="search" placeholder="Buscar red social o país…" autocomplete="off" />
+  </div>
+
+  <nav class="chips" id="chips" aria-label="Categorías"></nav>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Tocá cualquier red para abrirla dentro de la app. Tocá ★ para fijarla en <strong>Favoritas</strong>.<br />
+    Si alguna red bloquea el inicio de sesión embebido (ej. Google SSO), usá el botón <strong>↗</strong> arriba para abrirla en el navegador externo.
+  </footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>Agregar red personalizada</h2>
+      <input type="text" id="custom-name" placeholder="Nombre (ej. Mi Foro)" maxlength="30" />
+      <input type="url" id="custom-url" placeholder="https://ejemplo.com" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-cancel" id="btn-cancel-modal">Cancelar</button>
+        <button type="button" class="btn btn-save" id="btn-save-modal">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BUILT_IN = [
+      // Principales
+      { id: "instagram", name: "Instagram", url: "https://www.instagram.com/", cat: "Principales", region: "Global", abbr: "IG", color: "linear-gradient(135deg,#f58529,#dd2a7b,#8134af)" },
+      { id: "facebook", name: "Facebook", url: "https://m.facebook.com/", cat: "Principales", region: "Global", abbr: "f", color: "#1877f2" },
+      { id: "x", name: "X (Twitter)", url: "https://x.com/", cat: "Principales", region: "Global", abbr: "𝕏", color: "#111827" },
+      { id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/", cat: "Principales", region: "Global", abbr: "TT", color: "linear-gradient(135deg,#010101,#fe2c55)" },
+      { id: "threads", name: "Threads", url: "https://www.threads.net/", cat: "Principales", region: "Global", abbr: "@", color: "#18181b" },
+      { id: "bluesky", name: "Bluesky", url: "https://bsky.app/", cat: "Principales", region: "Global", abbr: "BS", color: "#0285ff" },
+      { id: "mastodon", name: "Mastodon", url: "https://mastodon.social/", cat: "Principales", region: "Global", abbr: "M", color: "#6364ff" },
+      { id: "snapchat", name: "Snapchat", url: "https://web.snapchat.com/", cat: "Principales", region: "Global", abbr: "SC", color: "#eab308" },
+      { id: "tumblr", name: "Tumblr", url: "https://www.tumblr.com/", cat: "Principales", region: "Global", abbr: "t", color: "#001935" },
+      { id: "bereal", name: "BeReal", url: "https://bereal.com/", cat: "Principales", region: "Francia", abbr: "BR", color: "#262626" },
+      { id: "nostr", name: "Nostr (Primal)", url: "https://primal.net/", cat: "Principales", region: "Global", abbr: "N", color: "#7e22ce" },
+
+      // Mensajería
+      { id: "whatsapp", name: "WhatsApp Web", url: "https://web.whatsapp.com/", cat: "Mensajería", region: "Global", abbr: "WA", color: "#16a34a" },
+      { id: "telegram", name: "Telegram Web", url: "https://web.telegram.org/", cat: "Mensajería", region: "Global", abbr: "TG", color: "#0ea5e9" },
+      { id: "messenger", name: "Messenger", url: "https://www.messenger.com/", cat: "Mensajería", region: "Global", abbr: "MS", color: "linear-gradient(135deg,#00b2ff,#006aff)" },
+      { id: "discord", name: "Discord", url: "https://discord.com/app", cat: "Mensajería", region: "Global", abbr: "DC", color: "#5865f2" },
+      { id: "signal", name: "Signal", url: "https://signal.org/", cat: "Mensajería", region: "Global", abbr: "SG", color: "#3a76f0" },
+      { id: "line", name: "LINE", url: "https://line.me/", cat: "Mensajería", region: "Japón/Asia", abbr: "LN", color: "#06c755" },
+      { id: "viber", name: "Viber", url: "https://www.viber.com/", cat: "Mensajería", region: "Europa/Asia", abbr: "VB", color: "#7360f2" },
+      { id: "kakaotalk", name: "KakaoTalk", url: "https://www.kakaocorp.com/page/service/service/KakaoTalk", cat: "Mensajería", region: "Corea", abbr: "KK", color: "#ca8a04" },
+      { id: "zalo", name: "Zalo", url: "https://chat.zalo.me/", cat: "Mensajería", region: "Vietnam", abbr: "ZL", color: "#0068ff" },
+      { id: "wechat", name: "WeChat", url: "https://www.wechat.com/", cat: "Mensajería", region: "China", abbr: "WC", color: "#07c160" },
+      { id: "slack", name: "Slack", url: "https://app.slack.com/", cat: "Mensajería", region: "Global", abbr: "SL", color: "#4a154b" },
+      { id: "element", name: "Element (Matrix)", url: "https://app.element.io/", cat: "Mensajería", region: "Global", abbr: "EL", color: "#0dbd8b" },
+
+      // Video y Fotos
+      { id: "youtube", name: "YouTube", url: "https://m.youtube.com/", cat: "Video y Fotos", region: "Global", abbr: "YT", color: "#dc2626" },
+      { id: "twitch", name: "Twitch", url: "https://m.twitch.tv/", cat: "Video y Fotos", region: "Global", abbr: "TW", color: "#9146ff" },
+      { id: "kick", name: "Kick", url: "https://kick.com/", cat: "Video y Fotos", region: "Global", abbr: "K", color: "#15803d" },
+      { id: "pinterest", name: "Pinterest", url: "https://www.pinterest.com/", cat: "Video y Fotos", region: "Global", abbr: "P", color: "#e60023" },
+      { id: "vimeo", name: "Vimeo", url: "https://vimeo.com/", cat: "Video y Fotos", region: "Global", abbr: "VM", color: "#1ab7ea" },
+      { id: "dailymotion", name: "Dailymotion", url: "https://www.dailymotion.com/", cat: "Video y Fotos", region: "Francia", abbr: "DM", color: "#0066dc" },
+      { id: "rumble", name: "Rumble", url: "https://rumble.com/", cat: "Video y Fotos", region: "Canadá", abbr: "RB", color: "#4d7c0f" },
+      { id: "flickr", name: "Flickr", url: "https://www.flickr.com/", cat: "Video y Fotos", region: "Global", abbr: "FL", color: "#ff0084" },
+      { id: "deviantart", name: "DeviantArt", url: "https://www.deviantart.com/", cat: "Video y Fotos", region: "Global", abbr: "DA", color: "#05cc47" },
+      { id: "vsco", name: "VSCO", url: "https://vsco.co/", cat: "Video y Fotos", region: "Global", abbr: "VS", color: "#334155" },
+      { id: "500px", name: "500px", url: "https://500px.com/", cat: "Video y Fotos", region: "Global", abbr: "5x", color: "#0870d1" },
+      { id: "kwai", name: "Kwai", url: "https://www.kwai.com/", cat: "Video y Fotos", region: "Latam/Asia", abbr: "KW", color: "#f97316" },
+      { id: "bigo", name: "Bigo Live", url: "https://www.bigo.tv/", cat: "Video y Fotos", region: "Singapur", abbr: "BG", color: "#06b6d4" },
+
+      // Comunidad y Foros
+      { id: "reddit", name: "Reddit", url: "https://www.reddit.com/", cat: "Comunidad", region: "Global", abbr: "r/", color: "#ff4500" },
+      { id: "quora", name: "Quora", url: "https://es.quora.com/", cat: "Comunidad", region: "Global", abbr: "Q", color: "#b92b27" },
+      { id: "9gag", name: "9GAG", url: "https://9gag.com/", cat: "Comunidad", region: "Hong Kong", abbr: "9G", color: "#1e293b" },
+      { id: "hackernews", name: "Hacker News", url: "https://news.ycombinator.com/", cat: "Comunidad", region: "EE.UU.", abbr: "HN", color: "#ea580c" },
+      { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/", cat: "Comunidad", region: "Global", abbr: "SO", color: "#f48024" },
+      { id: "lemmy", name: "Lemmy", url: "https://lemmy.world/", cat: "Comunidad", region: "Global", abbr: "LM", color: "#10b981" },
+      { id: "goodreads", name: "Goodreads", url: "https://www.goodreads.com/", cat: "Comunidad", region: "Global", abbr: "gr", color: "#78350f" },
+      { id: "meetup", name: "Meetup", url: "https://www.meetup.com/", cat: "Comunidad", region: "Global", abbr: "MU", color: "#e11d48" },
+      { id: "nextdoor", name: "Nextdoor", url: "https://nextdoor.com/", cat: "Comunidad", region: "Global", abbr: "ND", color: "#15803d" },
+      { id: "producthunt", name: "Product Hunt", url: "https://www.producthunt.com/", cat: "Comunidad", region: "EE.UU.", abbr: "PH", color: "#da552f" },
+      { id: "meneame", name: "Menéame", url: "https://www.meneame.net/", cat: "Comunidad", region: "España", abbr: "MN", color: "#ea580c" },
+      { id: "forocoches", name: "ForoCoches", url: "https://forocoches.com/", cat: "Comunidad", region: "España", abbr: "FC", color: "#1d4ed8" },
+      { id: "letterboxd", name: "Letterboxd", url: "https://letterboxd.com/", cat: "Comunidad", region: "N. Zelanda", abbr: "LB", color: "#00c030" },
+
+      // Trabajo y Creadores
+      { id: "linkedin", name: "LinkedIn", url: "https://www.linkedin.com/", cat: "Trabajo", region: "Global", abbr: "in", color: "#0a66c2" },
+      { id: "github", name: "GitHub", url: "https://github.com/", cat: "Trabajo", region: "Global", abbr: "GH", color: "#24292f" },
+      { id: "gitlab", name: "GitLab", url: "https://gitlab.com/", cat: "Trabajo", region: "Global", abbr: "GL", color: "#fc6d26" },
+      { id: "behance", name: "Behance", url: "https://www.behance.net/", cat: "Trabajo", region: "Global", abbr: "Bē", color: "#1769ff" },
+      { id: "dribbble", name: "Dribbble", url: "https://dribbble.com/", cat: "Trabajo", region: "Global", abbr: "Dr", color: "#ea4c89" },
+      { id: "medium", name: "Medium", url: "https://medium.com/", cat: "Trabajo", region: "Global", abbr: "M", color: "#18181b" },
+      { id: "substack", name: "Substack", url: "https://substack.com/", cat: "Trabajo", region: "Global", abbr: "SS", color: "#ff6719" },
+      { id: "patreon", name: "Patreon", url: "https://www.patreon.com/", cat: "Trabajo", region: "Global", abbr: "PT", color: "#ff424d" },
+      { id: "kofi", name: "Ko-fi", url: "https://ko-fi.com/", cat: "Trabajo", region: "Global", abbr: "KF", color: "#0284c7" },
+
+      // Asia y Mundo
+      { id: "weibo", name: "Weibo", url: "https://m.weibo.cn/", cat: "Asia y Mundo", region: "China", abbr: "WB", color: "#e6162d" },
+      { id: "xiaohongshu", name: "Xiaohongshu", url: "https://www.xiaohongshu.com/", cat: "Asia y Mundo", region: "China", abbr: "RED", color: "#ff2442" },
+      { id: "bilibili", name: "Bilibili", url: "https://m.bilibili.com/", cat: "Asia y Mundo", region: "China", abbr: "BL", color: "#fb7299" },
+      { id: "zhihu", name: "Zhihu", url: "https://www.zhihu.com/", cat: "Asia y Mundo", region: "China", abbr: "ZH", color: "#0066ff" },
+      { id: "douban", name: "Douban", url: "https://www.douban.com/", cat: "Asia y Mundo", region: "China", abbr: "DB", color: "#007722" },
+      { id: "douyin", name: "Douyin", url: "https://www.douyin.com/", cat: "Asia y Mundo", region: "China", abbr: "DY", color: "#0f172a" },
+      { id: "vk", name: "VK", url: "https://m.vk.com/", cat: "Asia y Mundo", region: "Rusia", abbr: "VK", color: "#0077ff" },
+      { id: "okru", name: "OK.ru", url: "https://m.ok.ru/", cat: "Asia y Mundo", region: "Rusia", abbr: "OK", color: "#ee8208" },
+      { id: "pixiv", name: "Pixiv", url: "https://www.pixiv.net/", cat: "Asia y Mundo", region: "Japón", abbr: "PX", color: "#0096fa" },
+      { id: "ameba", name: "Ameba", url: "https://ameblo.jp/", cat: "Asia y Mundo", region: "Japón", abbr: "AB", color: "#2d8c3c" },
+      { id: "naver", name: "Naver Café", url: "https://m.cafe.naver.com/", cat: "Asia y Mundo", region: "Corea", abbr: "N", color: "#03c75a" },
+      { id: "sharechat", name: "ShareChat", url: "https://sharechat.com/", cat: "Asia y Mundo", region: "India", abbr: "SC", color: "#4f46e5" },
+      { id: "moj", name: "Moj", url: "https://mojapp.in/", cat: "Asia y Mundo", region: "India", abbr: "MJ", color: "#f59e0b" },
+      { id: "xing", name: "XING", url: "https://www.xing.com/", cat: "Asia y Mundo", region: "Alemania", abbr: "X", color: "#006567" },
+
+      // Música y Audio
+      { id: "spotify", name: "Spotify", url: "https://open.spotify.com/", cat: "Música", region: "Global", abbr: "SP", color: "#1db954" },
+      { id: "soundcloud", name: "SoundCloud", url: "https://m.soundcloud.com/", cat: "Música", region: "Global", abbr: "SC", color: "#ff5500" },
+      { id: "bandcamp", name: "Bandcamp", url: "https://bandcamp.com/", cat: "Música", region: "Global", abbr: "BC", color: "#1da0c3" },
+      { id: "lastfm", name: "Last.fm", url: "https://www.last.fm/", cat: "Música", region: "Reino Unido", abbr: "LF", color: "#d51007" },
+      { id: "mixcloud", name: "Mixcloud", url: "https://www.mixcloud.com/", cat: "Música", region: "Reino Unido", abbr: "MC", color: "#5000ff" },
+      { id: "clubhouse", name: "Clubhouse", url: "https://www.clubhouse.com/", cat: "Música", region: "EE.UU.", abbr: "CH", color: "#a16207" }
+    ];
+
+    const CATEGORIES = [
+      "Todas",
+      "Favoritas",
+      "Principales",
+      "Mensajería",
+      "Video y Fotos",
+      "Comunidad",
+      "Trabajo",
+      "Asia y Mundo",
+      "Música",
+      "Personalizadas"
+    ];
+
+    const FAV_KEY = "rdm_favs_v1";
+    const CUSTOM_KEY = "rdm_custom_v1";
+
+    let favs = loadJson(FAV_KEY, ["instagram", "whatsapp", "youtube", "tiktok", "x", "facebook"]);
+    let customNets = loadJson(CUSTOM_KEY, []);
+    let activeCat = "Todas";
+    let searchQuery = "";
+
+    const elGrid = document.getElementById("grid");
+    const elChips = document.getElementById("chips");
+    const elSearch = document.getElementById("search");
+    const elCount = document.getElementById("net-count");
+    const elModal = document.getElementById("modal");
+    const elCustomName = document.getElementById("custom-name");
+    const elCustomUrl = document.getElementById("custom-url");
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function allNetworks() {
+      return [...BUILT_IN, ...customNets];
+    }
+
+    function openNet(net) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.openNetwork === "function") {
+        window.AndroidBridge.openNetwork(net.name, net.url);
+      } else {
+        window.open(net.url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function toggleFav(id, ev) {
+      ev.stopPropagation();
+      if (favs.includes(id)) {
+        favs = favs.filter(x => x !== id);
+      } else {
+        favs.push(id);
+      }
+      saveJson(FAV_KEY, favs);
+      render();
+    }
+
+    function deleteCustom(id, ev) {
+      ev.stopPropagation();
+      customNets = customNets.filter(x => x.id !== id);
+      favs = favs.filter(x => x !== id);
+      saveJson(CUSTOM_KEY, customNets);
+      saveJson(FAV_KEY, favs);
+      render();
+    }
+
+    function renderChips() {
+      elChips.innerHTML = "";
+      for (const cat of CATEGORIES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeCat === cat ? " active" : "");
+        btn.textContent = cat === "Favoritas" ? "★ Favoritas" : cat;
+        btn.onclick = () => {
+          activeCat = cat;
+          render();
+        };
+        elChips.appendChild(btn);
+      }
+    }
+
+    function render() {
+      renderChips();
+      const q = searchQuery.trim().toLowerCase();
+      const list = allNetworks();
+      elCount.textContent = `${list.length} redes disponibles · ${favs.length} favoritas`;
+
+      let filtered = list.filter(net => {
+        if (activeCat === "Favoritas" && !favs.includes(net.id)) return false;
+        if (activeCat !== "Todas" && activeCat !== "Favoritas" && net.cat !== activeCat) return false;
+        if (!q) return true;
+        return net.name.toLowerCase().includes(q)
+          || net.region.toLowerCase().includes(q)
+          || net.cat.toLowerCase().includes(q);
+      });
+
+      // Ordenar favoritas primero
+      filtered.sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)));
+
+      elGrid.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = activeCat === "Favoritas"
+          ? "Todavía no marcaste redes favoritas. Tocá la ★ en cualquier tarjeta."
+          : "No se encontraron redes con ese filtro.";
+        elGrid.appendChild(empty);
+        return;
+      }
+
+      for (const net of filtered) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openNet(net);
+
+        if (net.custom) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.title = "Eliminar";
+          del.textContent = "✕";
+          del.onclick = (e) => deleteCustom(net.id, e);
+          card.appendChild(del);
+        }
+
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        const isFav = favs.includes(net.id);
+        favBtn.className = "fav-btn" + (isFav ? " is-fav" : "");
+        favBtn.title = isFav ? "Quitar de favoritas" : "Agregar a favoritas";
+        favBtn.textContent = isFav ? "★" : "☆";
+        favBtn.onclick = (e) => toggleFav(net.id, e);
+        card.appendChild(favBtn);
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.style.background = net.color;
+        avatar.textContent = net.abbr;
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = net.name;
+
+        const region = document.createElement("div");
+        region.className = "region";
+        region.textContent = net.region;
+
+        card.appendChild(avatar);
+        card.appendChild(name);
+        card.appendChild(region);
+        elGrid.appendChild(card);
+      }
+    }
+
+    elSearch.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById("btn-open-modal").onclick = () => {
+      elCustomName.value = "";
+      elCustomUrl.value = "";
+      elModal.classList.add("open");
+      elCustomName.focus();
+    };
+
+    document.getElementById("btn-cancel-modal").onclick = () => {
+      elModal.classList.remove("open");
+    };
+
+    document.getElementById("btn-save-modal").onclick = () => {
+      const name = elCustomName.value.trim();
+      let url = elCustomUrl.value.trim();
+      if (!name || !url) return;
+      if (!url.startsWith("https://") && !url.startsWith("http://")) {
+        url = "https://" + url;
+      }
+      const id = "custom_" + Date.now();
+      const abbr = name.slice(0, 2).toUpperCase();
+      customNets.push({
+        id,
+        name,
+        url,
+        cat: "Personalizadas",
+        region: "Custom",
+        abbr,
+        color: "linear-gradient(135deg,#0ea5e9,#8b5cf6)",
+        custom: true
+      });
+      saveJson(CUSTOM_KEY, customNets);
+      elModal.classList.remove("open");
+      activeCat = "Personalizadas";
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
